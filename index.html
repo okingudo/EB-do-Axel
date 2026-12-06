@@ -541,75 +541,6 @@ function obterCargoAtual() {
   }
 
   const nome = normalizarCargo(usuarioAtual.cargo);
-  
-let usuarioAtual = null;
-let isAdmin = false;
-let verificandoLogin = false;
-
-  const CARGOS = {
-  visitante: 624621167,
-  recruta: 12884901889,
-  soldado: 912590141,
-  cabo: 914748012,
-  terceiroSargento: 914686026,
-  segundoSargento: 913206177,
-  primeiroSargento: 913524050,
-  subtenente: 912700158,
-  cadete: 914484015,
-  aspirante: 912920120,
-  segundoTenente: 914088028,
-  primeiroTenente: 912758142,
-  capitao: 913756066,
-  major: 914832000,
-  tenenteCoronel: 913754027,
-  coronel: 910692178,
-  generalBrigada: 912772157,
-  generalDivisao: 914966000,
-  generalExercito: 914750010,
-  eliteMilitar: 912982149,
-  eliteSecreta: 912430093,
-  eliteReal: 910692179,
-  subComandante: 912426184,
-  comandante: 912426185,
-  marechal: 915608074,
-  socios: 914134039,
-  cgex: 915712144,
-  vicePresidente: 910318152,
-  presidente: 914880005,
-  administracao: 913878055,
-  subCriador: 913676036,
-  criador: 624621166
-};
-
-function normalizarCargo(cargo) {
-  return String(cargo || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/^\[[^\]]+\]\s*/, "")
-    .toLowerCase()
-    .trim();
-}
-
-function obterCargoAtual() {
-  if (!usuarioAtual) return null;
-
-  const possiveisIds = [
-    usuarioAtual.roleId,
-    usuarioAtual.cargoId,
-    usuarioAtual.robloxRoleId,
-    usuarioAtual.groupRoleId
-  ];
-
-  for (const id of possiveisIds) {
-    if (id != null) {
-      const encontrado = Object.entries(CARGOS)
-        .find(([, valor]) => String(valor) === String(id));
-
-      if (encontrado) return encontrado[0];
-    }
-  }
-
-  const nome = normalizarCargo(usuarioAtual.cargo);
 
   const nomes = {
     "visitante": "visitante",
@@ -1278,7 +1209,6 @@ function openPage(page) {
   });
 
   $("heading").textContent = titles[page];
-
   if (page !== "promote") {
     consultaAtual++;
     clearTimeout(temporizador);
