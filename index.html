@@ -466,6 +466,12 @@ const exilePlayerName = $("exilePlayerName");
 const exilePlayerRank = $("exilePlayerRank");
 const exileButton = $("exileButton");
 const exileMessage = $("exileMessage");
+const cdpRemoverNick = $("cdpRemoverNick");
+const cdpRemoverButton = $("cdpRemoverButton");
+
+cdpRemoverNick.addEventListener("input", () => {
+  cdpRemoverButton.disabled = !cdpRemoverNick.value.trim();
+});
   
 let usuarioAtual = null;
 let isAdmin = false;
