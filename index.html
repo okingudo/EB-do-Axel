@@ -469,8 +469,56 @@ const exileMessage = $("exileMessage");
 const cdpRemoverNick = $("cdpRemoverNick");
 const cdpRemoverButton = $("cdpRemoverButton");
 
+let consultaCdpRemocao = 0;
+let temporizadorCdpRemocao = null;
+
 cdpRemoverNick.addEventListener("input", () => {
-  cdpRemoverButton.disabled = !cdpRemoverNick.value.trim();
+  const consulta = ++consultaCdpRemocao;
+  clearTimeout(temporizadorCdpRemocao);
+
+  cdpRemoverButton.disabled = true;
+  cdpRemoverMessage.textContent = "";
+  cdpRemoverMessage.classList.add("hidden");
+
+  const nick = cdpRemoverNick.value.trim();
+  if (!nick) return;
+
+  temporizadorCdpRemocao = setTimeout(async () => {
+    try {
+      const response = await fetch(
+        `${API_URL}/api/jogador/${encodeURIComponent(nick)}`,
+        { credentials: "include", cache: "no-store" }
+      );
+      const data = await response.json();
+
+      if (consulta !== consultaCdpRemocao) return;
+
+      if (!response.ok || !data.encontrado) {
+        cdpRemoverMessage.textContent =
+          data.mensagem || "Jogador não encontrado ou não pertence ao grupo.";
+        cdpRemoverMessage.classList.remove("hidden");
+        return;
+      }
+
+      const cdpFim = data.jogador?.cdpFim;
+
+      if (!cdpFim || new Date(cdpFim) <= new Date()) {
+        cdpRemoverMessage.textContent = "Esse jogador não está em CDP.";
+        cdpRemoverMessage.classList.remove("hidden");
+        return;
+      }
+
+      cdpRemoverButton.disabled = false;
+      cdpRemoverMessage.textContent = "Jogador em CDP. Você pode removê-la.";
+      cdpRemoverMessage.classList.remove("hidden");
+    } catch (error) {
+      if (consulta !== consultaCdpRemocao) return;
+
+      cdpRemoverMessage.textContent =
+        "Não foi possível verificar o jogador. Tente novamente.";
+      cdpRemoverMessage.classList.remove("hidden");
+    }
+  }, 400);
 });
   
 let usuarioAtual = null;
