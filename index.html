@@ -125,8 +125,20 @@ th { color:var(--gold); }
   @media(max-width:700px) {
   .layout { display:block; }
   .side { width:100%; padding:15px; }
-  nav { display:flex; overflow-x:auto; gap:5px; margin-top:14px; }
-  nav button { white-space:nowrap; width:auto; flex-shrink:0; }
+  nav {
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+  overflow-x:hidden;
+  gap:5px;
+  margin-top:14px;
+}
+
+nav button {
+  white-space:normal;
+  width:100%;
+  flex-shrink:0;
+}
   main { padding:15px; }
   h1 { font-size:23px; }
   .card { padding:15px; }
