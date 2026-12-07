@@ -1023,6 +1023,10 @@ async function checkLogin() {
     }
 
     const data = await response.json();
+    if (!data.autenticado) {
+  window.location.replace("login.html");
+  return;
+    }
 
     if (!data.autenticado || !data.usuario) {
       definirDesconectado(null);
