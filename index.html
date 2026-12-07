@@ -1009,13 +1009,7 @@ async function checkLogin() {
   !temPermissao("exile")
 );
 
-    if (isAdmin) {
-      showAuthMessage("Acesso administrativo autorizado.");
-    } else {
-      showAuthMessage(
-        "Login realizado. Sua conta não possui autorização administrativa."
-      );
-    }
+    clearAuthMessage();
 
     updateAccess();
     
