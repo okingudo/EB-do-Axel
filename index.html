@@ -1544,12 +1544,6 @@ promoteButton.addEventListener("click", async () => {
 
   if (!nickname) return;
 
-  const confirmado = confirm(
-    `Tem certeza de que deseja promover ${nickname} em um cargo?\n\nEssa ação altera o cargo real no grupo Roblox.`
-  );
-
-  if (!confirmado) return;
-
   promoteButton.disabled = true;
   errorMessage.textContent = "Processando promoção...";
   errorMessage.classList.remove("hidden");
