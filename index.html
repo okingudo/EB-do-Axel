@@ -1714,12 +1714,6 @@ demoteButton.addEventListener("click", async () => {
     ? `até ${destinoRebaixamentoNome}`
     : "em um cargo";
 
-  const confirmado = confirm(
-    `Tem certeza de que deseja rebaixar ${nickname} ${destinoTexto}?\n\nEssa ação altera o cargo real no grupo Roblox.`
-  );
-
-  if (!confirmado) return;
-
   demoteButton.disabled = true;
   mostrarMensagemRebaixamento("Processando rebaixamento...");
 
