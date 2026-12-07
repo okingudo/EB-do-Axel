@@ -1804,12 +1804,6 @@ exileButton.addEventListener("click", async () => {
 
   if (!nickname) return;
 
-  const confirmado = confirm(
-    `Tem certeza de que deseja exilar ${nickname}?\n\nO jogador será rebaixado diretamente para Recruta no grupo Roblox.`
-  );
-
-  if (!confirmado) return;
-
   exileButton.disabled = true;
   mostrarMensagemExilio("Processando exílio...");
 
