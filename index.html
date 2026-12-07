@@ -1204,8 +1204,6 @@ $("cdpRemoverButton").addEventListener("click", async () => {
 
   if (!nick || !temPermissao("cdpAdmin")) return;
 
-  if (!confirm(`Remover a CDP de ${nick}?\n\nEle poderá ser promovido imediatamente.`)) return;
-
   botao.disabled = true;
   msg.textContent = "Processando...";
   msg.classList.remove("hidden");
