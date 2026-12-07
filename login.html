@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar — EB do Axel</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: #fff;
+      background: #090b10;
+    }
+
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 32px;
+      background:
+        linear-gradient(
+          to top,
+          rgba(0, 0, 0, .92),
+          rgba(0, 0, 0, .35) 55%,
+          rgba(0, 0, 0, .15)
+        ),
+        url("file_000000002898820eb2df2914c7ab40bd") center 35% / cover no-repeat;
+    }
+
+    .content {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .brand {
+      margin-bottom: 18px;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .brand span { color: #d8b65f; }
+
+    h1 {
+      max-width: 500px;
+      margin: 0 0 20px;
+      font-size: clamp(42px, 11vw, 68px);
+      line-height: .95;
+    }
+
+    p {
+      margin: 0 0 24px;
+      color: #d5d5d5;
+      line-height: 1.5;
+    }
+
+    #loginButton {
+      width: 100%;
+      min-height: 60px;
+      border: 0;
+      border-radius: 999px;
+      background: #d8b65f;
+      color: #17130a;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #loginButton:hover {
+      filter: brightness(1.08);
+    }
+
+    @media (min-width: 701px) {
+      .login-page { padding: 64px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="login-page">
+    <div class="content">
+      <div class="brand">EB <span>DO AXEL</span></div>
+
+      <h1>Exército Brasileiro do Axel</h1>
+
+      <p>
+        Central administrativa da unidade.<br>
+        Entre com sua conta Roblox para continuar.
+      </p>
+
+      <button id="loginButton">
+        Entrar com o Roblox
+      </button>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const API_URL = "https://eb-do-axel-api.onrender.com";
+
+    async function verificarSessao() {
+      try {
+        const response = await fetch(`${API_URL}/api/me`, {
+          credentials: "include",
+          cache: "no-store"
+        });
+
+        if (!response.ok) return false;
+
+        const data = await response.json();
+        return data.autenticado === true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    async function iniciarAcesso() {
+      const logado = await verificarSessao();
+
+      if (logado) {
+        window.location.replace("index.html");
+      } else {
+        window.location.href =
+          "https://eb-do-axel-api.onrender.com/auth/roblox";
+      }
+    }
+
+    document
+      .getElementById("loginButton")
+      .addEventListener("click", iniciarAcesso);
+
+    verificarSessao().then(logado => {
+      if (logado) {
+        window.location.replace("index.html");
+      }
+    });
+  </script>
+</body>
+</html>
