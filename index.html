@@ -1083,15 +1083,9 @@ logoutButton.addEventListener("click", async () => {
       throw new Error("Não foi possível encerrar a sessão.");
     }
 
-    definirDesconectado(null);
-    openPage("home");
-
-    showAuthMessage("Você saiu da sua conta Roblox.");
-
+    window.location.replace("login.html");
   } catch (error) {
     showAuthMessage(error.message);
-
-  } finally {
     logoutButton.disabled = false;
   }
 });
