@@ -544,6 +544,22 @@ nav button {
 </div>
   <script>
 "use strict";
+    const cookieBanner = document.getElementById("cookieBanner");
+const cookieChoice = localStorage.getItem("cookieChoice");
+
+if (!cookieChoice) {
+  cookieBanner.classList.remove("hidden");
+}
+
+document.getElementById("acceptCookies").addEventListener("click", () => {
+  localStorage.setItem("cookieChoice", "accepted");
+  cookieBanner.classList.add("hidden");
+});
+
+document.getElementById("rejectCookies").addEventListener("click", () => {
+  localStorage.setItem("cookieChoice", "rejected");
+  cookieBanner.classList.add("hidden");
+});
 
 const API_URL = "https://eb-do-axel-api.onrender.com";
 
