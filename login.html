@@ -6,7 +6,9 @@
   <title>Entrar — EB do Axel</title>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -21,14 +23,19 @@
       display: flex;
       align-items: flex-end;
       padding: 32px;
-      background:
+
+      background-image:
         linear-gradient(
           to top,
-          rgba(0, 0, 0, .92),
-          rgba(0, 0, 0, .35) 55%,
-          rgba(0, 0, 0, .15)
+          rgba(0, 0, 0, .82),
+          rgba(0, 0, 0, .20) 60%,
+          rgba(0, 0, 0, .08)
         ),
-        url("login-background.png") center 35% / cover no-repeat;
+        url("./login-background.png");
+
+      background-position: center, center 35%;
+      background-size: cover, cover;
+      background-repeat: no-repeat, no-repeat;
     }
 
     .content {
@@ -43,7 +50,9 @@
       letter-spacing: 2px;
     }
 
-    .brand span { color: #d8b65f; }
+    .brand span {
+      color: #d8b65f;
+    }
 
     h1 {
       max-width: 500px;
@@ -75,7 +84,9 @@
     }
 
     @media (min-width: 701px) {
-      .login-page { padding: 64px; }
+      .login-page {
+        padding: 64px;
+      }
     }
   </style>
 </head>
@@ -92,7 +103,7 @@
         Entre com sua conta Roblox para continuar.
       </p>
 
-      <button id="loginButton">
+      <button id="loginButton" type="button">
         Entrar com o Roblox
       </button>
     </div>
@@ -124,10 +135,11 @@
 
       if (logado) {
         window.location.replace("index.html");
-      } else {
-        window.location.href =
-          "https://eb-do-axel-api.onrender.com/auth/roblox";
+        return;
       }
+
+      window.location.href =
+        `${API_URL}/auth/roblox`;
     }
 
     document
