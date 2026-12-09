@@ -552,12 +552,12 @@ if (!cookieChoice) {
 }
 
 document.getElementById("acceptCookies").addEventListener("click", () => {
-  localStorage.setItem("cookieChoice", "accepted");
+  sessionStorage.setItem("cookieChoice", "accepted");
   cookieBanner.classList.add("hidden");
 });
 
 document.getElementById("rejectCookies").addEventListener("click", () => {
-  localStorage.setItem("cookieChoice", "rejected");
+  sessionStorage.setItem("cookieChoice", "rejected");
   cookieBanner.classList.add("hidden");
 });
 
