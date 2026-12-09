@@ -545,8 +545,7 @@ nav button {
   <script>
 "use strict";
     const cookieBanner = document.getElementById("cookieBanner");
-const cookieChoice = localStorage.getItem("cookieChoice");
-
+const cookieChoice = sessionStorage.getItem("cookieChoice");
 if (!cookieChoice) {
   cookieBanner.classList.remove("hidden");
 }
