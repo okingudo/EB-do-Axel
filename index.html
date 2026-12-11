@@ -567,10 +567,20 @@ document.getElementById("acceptCookies").addEventListener("click", () => {
   cookieBanner.classList.add("hidden");
 });
 
-document.getElementById("rejectCookies").addEventListener("click", () => {
-  localStorage.removeItem("cookieChoice");
-  sessionStorage.setItem("cookieChoice", "rejected");
-  cookieBanner.classList.add("hidden");
+document.getElementById("rejectCookies").addEventListener("click", async event => {
+  const rejectButton = event.currentTarget;
+  rejectButton.disabled = true;
+
+  try {
+    await encerrarSessaoAnterior();
+    localStorage.removeItem("cookieChoice");
+    sessionStorage.setItem("cookieChoice", "rejected");
+    window.location.replace("login.html");
+  } catch (error) {
+    showAuthMessage(`Não foi possível encerrar a sessão antiga: ${error.message}`);
+  } finally {
+    rejectButton.disabled = false;
+  }
 });
 
 const API_URL = "https://eb-do-axel-api.onrender.com";
@@ -594,6 +604,33 @@ async function apiFetch(url, options = {}) {
     headers,
     credentials: getCookieChoice() === "accepted" ? "include" : "omit"
   });
+}
+
+async function encerrarSessaoAnterior() {
+  const temporaryToken = sessionStorage.getItem("temporaryAuthToken");
+
+  if (temporaryToken) {
+    const temporaryResponse = await fetch(`${API_URL}/auth/logout`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${temporaryToken}` },
+      credentials: "omit"
+    });
+
+    if (!temporaryResponse.ok) {
+      throw new Error("Não foi possível encerrar o login temporário.");
+    }
+
+    sessionStorage.removeItem("temporaryAuthToken");
+  }
+
+  const response = await fetch(`${API_URL}/auth/logout`, {
+    method: "POST",
+    credentials: "include"
+  });
+
+  if (!response.ok) {
+    throw new Error("O servidor não confirmou o encerramento.");
+  }
 }
 
 const titles = {
