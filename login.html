@@ -303,7 +303,7 @@
 
       try {
         const response = await fetch(
-          `${API_URL}/auth/roblox?consent=${encodeURIComponent(consent)}`,
+          `${API_URL}/auth/start?consent=${encodeURIComponent(consent)}`,
           { credentials: "omit", cache: "no-store" }
         );
         const data = await response.json();
