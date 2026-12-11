@@ -83,6 +83,62 @@
       filter: brightness(1.08);
     }
 
+    #loginButton:disabled {
+      cursor: not-allowed;
+      filter: grayscale(.5);
+      opacity: .65;
+    }
+
+    .cookie-banner {
+      position: fixed;
+      left: 20px;
+      right: 20px;
+      bottom: 20px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid #303846;
+      border-radius: 10px;
+      background: #151a23;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .45);
+    }
+
+    .cookie-banner p {
+      flex: 1 1 260px;
+      margin: 0;
+      color: #f4f4f4;
+      font-size: 14px;
+    }
+
+    .cookie-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cookie-actions button {
+      border: 1px solid #596273;
+      border-radius: 7px;
+      padding: 10px 12px;
+      background: #252c38;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .cookie-actions button:first-child {
+      background: #1f7a45;
+      border-color: #1f7a45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
     @media (min-width: 701px) {
       .login-page {
         padding: 64px;
@@ -103,21 +159,80 @@
         Entre com sua conta Roblox para continuar.
       </p>
 
-      <button id="loginButton" type="button">
+      <p id="loginMessage" class="hidden" role="status"></p>
+
+      <button id="loginButton" type="button" disabled>
         Entrar com o Roblox
       </button>
     </div>
   </main>
 
+  <div id="cookieBanner" class="cookie-banner hidden">
+    <p>
+      Aceitar mantém sua sessão Roblox por até 30 dias. Rejeitar permite
+      entrar sem cookie, mas o login temporário termina ao fechar esta aba.
+    </p>
+    <div class="cookie-actions">
+      <button id="acceptCookies" type="button">Aceitar</button>
+      <button id="rejectCookies" type="button">Rejeitar cookies</button>
+    </div>
+  </div>
+
   <script>
     "use strict";
 
     const API_URL = "https://eb-do-axel-api.onrender.com";
+    const cookieBanner = document.getElementById("cookieBanner");
+    const loginButton = document.getElementById("loginButton");
+    const loginMessage = document.getElementById("loginMessage");
+
+    if (sessionStorage.getItem("cookieChoice") === "accepted") {
+      localStorage.setItem("cookieChoice", "accepted");
+      sessionStorage.removeItem("cookieChoice");
+    }
+
+    function getCookieChoice() {
+      return localStorage.getItem("cookieChoice") ||
+        sessionStorage.getItem("cookieChoice");
+    }
+
+    function updateConsentInterface() {
+      const choice = getCookieChoice();
+      cookieBanner.classList.toggle("hidden", Boolean(choice));
+      loginButton.disabled = !choice;
+    }
+
+    document.getElementById("acceptCookies").addEventListener("click", () => {
+      localStorage.setItem("cookieChoice", "accepted");
+      sessionStorage.removeItem("cookieChoice");
+      updateConsentInterface();
+    });
+
+    document.getElementById("rejectCookies").addEventListener("click", () => {
+      localStorage.removeItem("cookieChoice");
+      sessionStorage.setItem("cookieChoice", "rejected");
+      updateConsentInterface();
+    });
+
+    async function apiFetch(url, options = {}) {
+      const headers = new Headers(options.headers || {});
+      const temporaryToken = sessionStorage.getItem("temporaryAuthToken");
+
+      if (new URL(url, window.location.href).origin === new URL(API_URL).origin &&
+          temporaryToken) {
+        headers.set("Authorization", `Bearer ${temporaryToken}`);
+      }
+
+      return fetch(url, {
+        ...options,
+        headers,
+        credentials: getCookieChoice() === "accepted" ? "include" : "omit"
+      });
+    }
 
     async function verificarSessao() {
       try {
-        const response = await fetch(`${API_URL}/api/me`, {
-          credentials: "include",
+        const response = await apiFetch(`${API_URL}/api/me`, {
           cache: "no-store"
         });
 
@@ -131,6 +246,12 @@
     }
 
     async function iniciarAcesso() {
+      const consent = getCookieChoice();
+      if (!consent) {
+        updateConsentInterface();
+        return;
+      }
+
       const logado = await verificarSessao();
 
       if (logado) {
@@ -138,14 +259,95 @@
         return;
       }
 
-      window.location.href =
-        `${API_URL}/auth/roblox`;
+      loginButton.disabled = true;
+      loginMessage.classList.add("hidden");
+
+      try {
+        const response = await fetch(
+          `${API_URL}/auth/roblox?consent=${encodeURIComponent(consent)}`,
+          { credentials: "omit", cache: "no-store" }
+        );
+        const data = await response.json();
+
+        if (!response.ok || !data.sucesso) {
+          throw new Error(data.mensagem || "Não foi possível iniciar o login.");
+        }
+
+        sessionStorage.setItem("oauthExpectedState", data.state);
+        sessionStorage.setItem("oauthExpectedConsent", consent);
+        window.location.assign(data.authorizationUrl);
+      } catch (error) {
+        loginMessage.textContent = error.message;
+        loginMessage.classList.remove("hidden");
+        loginButton.disabled = false;
+      }
     }
 
-    document
-      .getElementById("loginButton")
-      .addEventListener("click", iniciarAcesso);
+    async function concluirLoginRoblox() {
+      const params = new URLSearchParams(window.location.search);
+      const ticket = params.get("pendingLogin");
+      const state = params.get("state");
 
+      if (!ticket && !state) return;
+
+      params.delete("pendingLogin");
+      params.delete("state");
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.search = params.toString();
+      window.history.replaceState({}, "", cleanUrl);
+
+      const expectedState = sessionStorage.getItem("oauthExpectedState");
+      if (!ticket || !state || state !== expectedState) {
+        sessionStorage.removeItem("oauthExpectedState");
+        sessionStorage.removeItem("oauthExpectedConsent");
+        loginMessage.textContent =
+          "Não foi possível confirmar esta tentativa de login. Tente novamente.";
+        loginMessage.classList.remove("hidden");
+        return;
+      }
+
+      const consent = getCookieChoice();
+      const expectedConsent = sessionStorage.getItem("oauthExpectedConsent");
+      if (!consent || consent !== expectedConsent) {
+        loginMessage.textContent =
+          "Sua escolha de cookies mudou. Inicie o login novamente.";
+        loginMessage.classList.remove("hidden");
+        return;
+      }
+
+      loginButton.disabled = true;
+
+      try {
+        const response = await fetch(`${API_URL}/auth/complete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: consent === "accepted" ? "include" : "omit",
+          body: JSON.stringify({ ticket, state })
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.sucesso) {
+          throw new Error(data.mensagem || "Não foi possível concluir o login.");
+        }
+
+        if (data.temporario && data.token) {
+          sessionStorage.setItem("temporaryAuthToken", data.token);
+        }
+
+        sessionStorage.removeItem("oauthExpectedState");
+        sessionStorage.removeItem("oauthExpectedConsent");
+        window.location.replace(`index.html?login=${encodeURIComponent(data.login)}`);
+      } catch (error) {
+        loginMessage.textContent = error.message;
+        loginMessage.classList.remove("hidden");
+        loginButton.disabled = false;
+      }
+    }
+
+    loginButton.addEventListener("click", iniciarAcesso);
+
+    updateConsentInterface();
+    concluirLoginRoblox();
   </script>
 </body>
 </html>

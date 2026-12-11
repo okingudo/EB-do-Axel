@@ -290,7 +290,7 @@ nav button {
       </span>
     </div>
     <div class="login-actions">
-      <a href="https://eb-do-axel-api.onrender.com/auth/roblox"
+      <a href="login.html"
          id="loginButton" class="action"
          style="text-decoration:none;display:inline-block">
         ENTRAR COM ROBLOX
@@ -536,31 +536,65 @@ nav button {
 </main>
 </div>
 <div id="cookieBanner" class="cookie-banner hidden">
-  <p>Este site usa cookies necessários para manter sua sessão.</p>
+  <p>
+    Aceitar mantém sua sessão Roblox por até 30 dias. Rejeitar permite entrar
+    sem cookie, mas o login temporário termina ao fechar esta aba.
+  </p>
   <div>
     <button class="secondary" id="acceptCookies">Aceitar</button>
-    <button class="secondary" id="rejectCookies">Rejeitar opcionais</button>
+    <button class="secondary" id="rejectCookies">Rejeitar cookies</button>
   </div>
 </div>
   <script>
 "use strict";
-    const cookieBanner = document.getElementById("cookieBanner");
-const cookieChoice = sessionStorage.getItem("cookieChoice");
+const cookieBanner = document.getElementById("cookieBanner");
+const previousCookieChoice = sessionStorage.getItem("cookieChoice");
+if (previousCookieChoice === "accepted") {
+  localStorage.setItem("cookieChoice", "accepted");
+  sessionStorage.removeItem("cookieChoice");
+}
+
+const cookieChoice =
+  localStorage.getItem("cookieChoice") ||
+  sessionStorage.getItem("cookieChoice");
 if (!cookieChoice) {
   cookieBanner.classList.remove("hidden");
 }
 
 document.getElementById("acceptCookies").addEventListener("click", () => {
-  sessionStorage.setItem("cookieChoice", "accepted");
+  localStorage.setItem("cookieChoice", "accepted");
+  sessionStorage.removeItem("cookieChoice");
   cookieBanner.classList.add("hidden");
 });
 
 document.getElementById("rejectCookies").addEventListener("click", () => {
+  localStorage.removeItem("cookieChoice");
   sessionStorage.setItem("cookieChoice", "rejected");
   cookieBanner.classList.add("hidden");
 });
 
 const API_URL = "https://eb-do-axel-api.onrender.com";
+
+function getCookieChoice() {
+  return localStorage.getItem("cookieChoice") ||
+    sessionStorage.getItem("cookieChoice");
+}
+
+async function apiFetch(url, options = {}) {
+  const requestUrl = new URL(url, window.location.href);
+  const headers = new Headers(options.headers || {});
+  const temporaryToken = sessionStorage.getItem("temporaryAuthToken");
+
+  if (requestUrl.origin === new URL(API_URL).origin && temporaryToken) {
+    headers.set("Authorization", `Bearer ${temporaryToken}`);
+  }
+
+  return fetch(url, {
+    ...options,
+    headers,
+    credentials: getCookieChoice() === "accepted" ? "include" : "omit"
+  });
+}
 
 const titles = {
   home: "Visão geral",
@@ -626,7 +660,7 @@ cdpRemoverNick.addEventListener("input", () => {
 
   temporizadorCdpRemocao = setTimeout(async () => {
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/jogador/${encodeURIComponent(nick)}`,
         { credentials: "include", cache: "no-store" }
       );
@@ -1058,7 +1092,7 @@ async function checkLogin() {
   verificandoLogin = true;
 
   try {
-    const response = await fetch(`${API_URL}/api/me`, {
+    const response = await apiFetch(`${API_URL}/api/me`, {
       method: "GET",
       credentials: "include",
       cache: "no-store"
@@ -1129,7 +1163,7 @@ logoutButton.addEventListener("click", async () => {
   logoutButton.disabled = true;
 
   try {
-    const response = await fetch(`${API_URL}/auth/logout`, {
+    const response = await apiFetch(`${API_URL}/auth/logout`, {
       method: "POST",
       credentials: "include"
     });
@@ -1138,6 +1172,7 @@ logoutButton.addEventListener("click", async () => {
       throw new Error("Não foi possível encerrar a sessão.");
     }
 
+    sessionStorage.removeItem("temporaryAuthToken");
     window.location.replace("login.html");
   } catch (error) {
     showAuthMessage(error.message);
@@ -1305,7 +1340,7 @@ async function carregarCdp() {
   tempo.textContent = "";
 
   try {
-    const resposta = await fetch(`${API_URL}/api/cdp`, {
+    const resposta = await apiFetch(`${API_URL}/api/cdp`, {
       method: "GET",
       credentials: "include",
       cache: "no-store"
@@ -1346,7 +1381,7 @@ $("cdpRemoverButton").addEventListener("click", async () => {
   msg.classList.remove("hidden");
 
   try {
-    const resposta = await fetch(`${API_URL}/api/cdp/remover`, {
+    const resposta = await apiFetch(`${API_URL}/api/cdp/remover`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -1419,7 +1454,7 @@ async function carregarHistorico() {
   tabela.replaceChildren();
 
   try {
-    const resposta = await fetch(`${API_URL}/api/historico`, {
+    const resposta = await apiFetch(`${API_URL}/api/historico`, {
       method: "GET",
       credentials: "include",
       cache: "no-store"
@@ -1452,7 +1487,7 @@ async function carregarContas() {
   tabela.replaceChildren();
 
   try {
-    const resposta = await fetch(`${API_URL}/api/contas-online`, {
+    const resposta = await apiFetch(`${API_URL}/api/contas-online`, {
       method: "GET",
       credentials: "include",
       cache: "no-store"
@@ -1611,7 +1646,7 @@ async function consultarJogador(nickname) {
   playerName.textContent = "Consultando...";
 
   try {
-    const response = await fetch(
+    const response = await apiFetch(
       `${API_URL}/api/jogador/${encodeURIComponent(nickname)}`
     );
 
@@ -1686,7 +1721,7 @@ promoteButton.addEventListener("click", async () => {
   errorMessage.classList.remove("hidden");
 
   try {
-    const response = await fetch(`${API_URL}/api/promocao`, {
+    const response = await apiFetch(`${API_URL}/api/promocao`, {
       method: "POST",
       credentials: "include",
       headers: {
@@ -1730,7 +1765,7 @@ async function consultarJogadorRebaixamento(nickname) {
   demotePlayerName.textContent = "Consultando...";
 
   try {
-    const response = await fetch(
+    const response = await apiFetch(
       `${API_URL}/api/jogador/${encodeURIComponent(nickname)}`
     );
 
@@ -1775,7 +1810,7 @@ async function consultarJogadorExilio(nickname) {
   exilePlayerName.textContent = "Consultando...";
 
   try {
-    const response = await fetch(
+    const response = await apiFetch(
       `${API_URL}/api/jogador/${encodeURIComponent(nickname)}`
     );
 
@@ -1855,7 +1890,7 @@ demoteButton.addEventListener("click", async () => {
   mostrarMensagemRebaixamento("Processando rebaixamento...");
 
   try {
-    const response = await fetch(
+    const response = await apiFetch(
       `${API_URL}/api/rebaixamento`,
       {
         method: "POST",
@@ -1933,7 +1968,7 @@ exileButton.addEventListener("click", async () => {
   mostrarMensagemExilio("Processando exílio...");
 
   try {
-    const response = await fetch(
+    const response = await apiFetch(
       `${API_URL}/api/exilio`,
       {
         method: "POST",
