@@ -121,6 +121,17 @@ th { color:var(--gold); }
 .login-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .login-status { color:var(--muted); font-size:13px; }
 .admin-label { color:var(--gold); font-size:12px; }
+.promote-without-cdp {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:16px 0 0;
+  color:var(--muted);
+}
+.promote-without-cdp input {
+  width:auto;
+  accent-color:var(--gold);
+}
 
   [data-go] { margin:4px 6px 4px 0; }
   
@@ -331,6 +342,10 @@ nav button {
         <p class="muted">Cargo atual</p>
         <div class="player-rank" id="playerRank">N/A</div>
       </div>
+      <label id="promoteWithoutCdpOption" class="promote-without-cdp hidden">
+        <input id="promoteWithoutCdp" type="checkbox">
+        Promover sem aplicar CDP (CGEx ou superior)
+      </label>
       <button class="action" id="promoteButton" disabled>PROMOVER O CARGO</button>
       <div id="errorMessage" class="notice hidden"></div>
     </div>
@@ -666,6 +681,8 @@ const nicknameInput = $("nickname");
 const playerName = $("playerName");
 const playerRank = $("playerRank");
 const promoteButton = $("promoteButton");
+const promoteWithoutCdpOption = $("promoteWithoutCdpOption");
+const promoteWithoutCdp = $("promoteWithoutCdp");
 const errorMessage = $("errorMessage");
 
 const demoteNicknameInput = $("demoteNickname");
@@ -908,6 +925,10 @@ function temPermissao(acao) {
     return CARGOS_CGEX.includes(cargo);
   }
 
+  if (acao === "skipCdp") {
+    return CARGOS_CGEX.includes(cargo);
+  }
+
   if (acao === "history") {
   return CARGOS_ACESSO_TOTAL.includes(cargo);
     }
@@ -1097,6 +1118,11 @@ function updateAccess() {
   verificarAutopromocao();
   verificarRebaixamento();
   verificarExilio();
+  const podePromoverSemCdp = temPermissao("skipCdp");
+  promoteWithoutCdpOption.classList.toggle("hidden", !podePromoverSemCdp);
+  if (!podePromoverSemCdp) {
+    promoteWithoutCdp.checked = false;
+  }
 }
 
 // Estado de visitante
@@ -1633,6 +1659,7 @@ function renderizarHistorico() {
       item.jogador_nick,
 ({
   promocao: "Promoção",
+  promocao_sem_cdp: "Promoção sem CDP",
   rebaixamento: "Rebaixamento",
   exilio: "Exílio",
   cdp_removida: "CDP removida"
@@ -1758,7 +1785,15 @@ promoteButton.addEventListener("click", async () => {
   errorMessage.classList.remove("hidden");
 
   try {
-    const response = await apiFetch(`${API_URL}/api/promocao`, {
+    const semCdp = promoteWithoutCdp.checked;
+    if (semCdp && !temPermissao("skipCdp")) {
+      throw new Error("Somente CGEx ou superior pode promover sem CDP.");
+    }
+
+    const endpoint = semCdp
+      ? "/api/promocao-sem-cdp"
+      : "/api/promocao";
+    const response = await apiFetch(`${API_URL}${endpoint}`, {
       method: "POST",
       credentials: "include",
       headers: {
